@@ -16,7 +16,7 @@ object VinkamiTabetabeClient : ClientModInitializer {
 	)
 	private val kaidan_key = KeyMappingHelper.registerKeyMapping(
 		KeyMapping(
-			"key.tabetabe.kaidan",  // translation key
+			"key.vktabe.kaidan",  // translation key
 			InputConstants.Type.KEYSYM,  // KEYSYM for keyboard, MOUSE for mouse
 			InputConstants.KEY_K,
 			this.KEY_CATEGORY
@@ -32,11 +32,10 @@ object VinkamiTabetabeClient : ClientModInitializer {
 			while (this.kaidan_key.consumeClick()) {
 				kaidan.state += 1
 				kaidan.state %= 4
-				val status = arrayOf("Stopped", "Automatic", "Text Hint", "Auto+Text")[kaidan.state]
-				client.player?.sendSystemMessage(Component.literal("Auto infinite stairs: $status"))
+				val status = arrayOf("stop", "auto", "text", "both")[kaidan.state]
+				client.player?.sendSystemMessage(Component.translatable("text.vktabe.kaidan.status.$status"))
 			}
-
-			kaidan.call(client)
+			kaidan.run(client)
 		}
 //		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "tabehud"), hud.render)
 	}

@@ -5,7 +5,7 @@ import net.minecraft.resources.Identifier
 import org.slf4j.LoggerFactory
 
 object VinkamiTabetabe : ModInitializer {
-	const val MOD_ID: String = "vinkami-tabetabe"
+	const val MOD_ID: String = "vktabe"
 
 	private val LOGGER = LoggerFactory.getLogger(MOD_ID)
 

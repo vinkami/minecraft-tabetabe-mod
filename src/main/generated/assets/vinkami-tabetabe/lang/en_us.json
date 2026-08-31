@@ -1,4 +1,12 @@
 {
-  "key.category.vinkami-tabetabe.tabetabe": "Tabetabe",
-  "key.tabetabe.kaidan": "Activate/Deactivate auto infinite stairs"
+  "key.category.vktabe.tabetabe": "Tabetabe",
+  "key.vktabe.kaidan": "Infinite Stairs Helper",
+  "text.vktabe.kaidan.click.left": "Click Left",
+  "text.vktabe.kaidan.click.right": "Click Right",
+  "text.vktabe.kaidan.reset": "Resetting infinite stairs",
+  "text.vktabe.kaidan.running": "Running infinite stairs",
+  "text.vktabe.kaidan.status.auto": "Auto infinite stairs: Automatic",
+  "text.vktabe.kaidan.status.both": "Auto infinite stairs: Auto+Text",
+  "text.vktabe.kaidan.status.stop": "Auto infinite stairs: Stopped",
+  "text.vktabe.kaidan.status.text": "Auto infinite stairs: Text Hint"
 }

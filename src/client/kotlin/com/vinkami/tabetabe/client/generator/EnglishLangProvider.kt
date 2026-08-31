@@ -9,7 +9,17 @@ class EnglishLangProvider(dataOutput: FabricPackOutput, registryLookup: Completa
     FabricLanguageProvider(dataOutput, "en_us", registryLookup) {
 
     override fun generateTranslations(holderLookup: HolderLookup.Provider, translationBuilder: TranslationBuilder) {
-        translationBuilder.add("key.category.vinkami-tabetabe.tabetabe", "Tabetabe")
-        translationBuilder.add("key.tabetabe.kaidan", "Activate/Deactivate auto infinite stairs")
+        translationBuilder.add("key.category.vktabe.tabetabe", "Tabetabe")
+        translationBuilder.add("key.vktabe.kaidan", "Infinite Stairs Helper")
+
+        translationBuilder.add("text.vktabe.kaidan.status.stop", "Auto infinite stairs: Stopped")
+        translationBuilder.add("text.vktabe.kaidan.status.auto", "Auto infinite stairs: Automatic")
+        translationBuilder.add("text.vktabe.kaidan.status.text", "Auto infinite stairs: Text Hint")
+        translationBuilder.add("text.vktabe.kaidan.status.both", "Auto infinite stairs: Auto+Text")
+
+        translationBuilder.add("text.vktabe.kaidan.running", "Running infinite stairs")
+        translationBuilder.add("text.vktabe.kaidan.reset", "Resetting infinite stairs")
+        translationBuilder.add("text.vktabe.kaidan.click.left", "Click Left")
+        translationBuilder.add("text.vktabe.kaidan.click.right", "Click Right")
     }
 }
