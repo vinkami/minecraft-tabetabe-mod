@@ -1,9 +1,16 @@
-# vinkami tabetabe
+# tabetabe mod
 
-## Setup
+This is a Minecraft 1.26.2 mod for playing on tabe's server.  
+It aims at providing help in playing the minigame infinite stairs
 
-For setup instructions, please see the [Fabric Documentation page](https://docs.fabricmc.net/develop/getting-started/creating-a-project#setting-up) related to the IDE that you are using.
+## Building mod
+1. Load gradle
+2. Gradle fabric runDatagen
+3. Gradle build
+4. Built mod should be at build/libs/
 
-## License
-
-This template is available under the CC0 license. Feel free to learn from it and incorporate it in your own projects.
+## How to use
+1. Join tabe's server
+2. Press the Infinite Stairs Helper keybind
+3. Start a game of infinite stairs
+4. Watch
