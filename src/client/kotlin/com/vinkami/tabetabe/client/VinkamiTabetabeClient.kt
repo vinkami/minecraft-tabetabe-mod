@@ -5,7 +5,6 @@ import com.vinkami.tabetabe.VinkamiTabetabe.MOD_ID
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
-//import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 import net.minecraft.client.KeyMapping
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
@@ -24,11 +23,9 @@ object VinkamiTabetabeClient : ClientModInitializer {
 	)
 
 	override fun onInitializeClient() {
-//		val hud = DisplayHUD()
 		val kaidan = Kaidan()
 
 		ClientTickEvents.END_CLIENT_TICK.register { client ->
-//			if (hud.font == null) hud.font = client.font
 			while (this.kaidan_key.consumeClick()) {
 				kaidan.state += 1
 				kaidan.state %= 4
@@ -37,6 +34,12 @@ object VinkamiTabetabeClient : ClientModInitializer {
 			}
 			kaidan.run(client)
 		}
-//		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "tabehud"), hud.render)
+
+		ClientTickEvents.END_CLIENT_TICK.register { client ->
+			val player = client.player?: return@register
+			val screen = client.gui.screen()?: return@register
+			// if player opens a container or inventory, inject a widget on gui to display text and buttons and stuff
+
+		}
 	}
 }
