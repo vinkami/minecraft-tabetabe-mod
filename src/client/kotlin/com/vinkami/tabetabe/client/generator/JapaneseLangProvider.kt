@@ -22,10 +22,7 @@ class JapaneseLangProvider(dataOutput: FabricPackOutput, registryLookup: Complet
         translationBuilder.add("text.vktabe.kaidan.click.left", "左クリック")
         translationBuilder.add("text.vktabe.kaidan.click.right", "右クリック")
 
-        // Inventory/container overlay
-        translationBuilder.add("text.vktabe.kaidan.overlay.title", "階段ヘルパー")
-        translationBuilder.add("text.vktabe.kaidan.overlay.hint", "ボタンまたはKキーでモード切替")
-        translationBuilder.add("text.vktabe.kaidan.overlay.button.toggle", "モード")
-        translationBuilder.add("narration.vktabe.kaidan", "階段ヘルパーオーバーレイ")
+        translationBuilder.add("text.vktabe.kaidan.overlay.title", "無限階段アシスト")
+        translationBuilder.add("text.vktabe.kaidan.overlay.button", "モード")
     }
 }
