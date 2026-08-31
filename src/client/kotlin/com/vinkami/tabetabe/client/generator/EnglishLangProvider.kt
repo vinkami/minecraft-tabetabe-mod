@@ -21,5 +21,11 @@ class EnglishLangProvider(dataOutput: FabricPackOutput, registryLookup: Completa
         translationBuilder.add("text.vktabe.kaidan.reset", "Resetting infinite stairs")
         translationBuilder.add("text.vktabe.kaidan.click.left", "Click Left")
         translationBuilder.add("text.vktabe.kaidan.click.right", "Click Right")
+
+        // Inventory/container overlay
+        translationBuilder.add("text.vktabe.kaidan.overlay.title", "Kaidan Helper")
+        translationBuilder.add("text.vktabe.kaidan.overlay.hint", "Use the button or press K to cycle mode")
+        translationBuilder.add("text.vktabe.kaidan.overlay.button.toggle", "Mode")
+        translationBuilder.add("narration.vktabe.kaidan", "Kaidan helper overlay")
     }
 }

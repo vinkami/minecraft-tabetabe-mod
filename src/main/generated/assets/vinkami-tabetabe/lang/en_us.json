@@ -1,8 +1,12 @@
 {
   "key.category.vktabe.tabetabe": "Tabetabe",
   "key.vktabe.kaidan": "Infinite Stairs Helper",
+  "narration.vktabe.kaidan": "Kaidan helper overlay",
   "text.vktabe.kaidan.click.left": "Click Left",
   "text.vktabe.kaidan.click.right": "Click Right",
+  "text.vktabe.kaidan.overlay.button.toggle": "Mode",
+  "text.vktabe.kaidan.overlay.hint": "Use the button or press K to cycle mode",
+  "text.vktabe.kaidan.overlay.title": "Kaidan Helper",
   "text.vktabe.kaidan.reset": "Resetting infinite stairs",
   "text.vktabe.kaidan.running": "Running infinite stairs",
   "text.vktabe.kaidan.status.auto": "Auto infinite stairs: Automatic",
