@@ -9,57 +9,51 @@ import kotlin.random.Random
 
 class Kaidan {
     var state = 0  // 0: Stop; 1: Auto run; 2: Text hint; 3: Both
-    var isReset = true
+    private var isReset = true
     private var oldHeadPos = 0
-    private var facingRight = true
 
     fun reset() {
         oldHeadPos = 0
-        facingRight = true
         isReset = true
-    }
-
-    fun call(client: Minecraft) {
-        val player = client.player?: return
-        val screen = client.gui.screen()
-
-        if (state == 0) return
-        if (screen == null) return
-
-        if (player.inventory.getItem(5).itemName.string == "Lever") {
-            if (isReset) {
-                player.sendSystemMessage(Component.literal("Running infinite stairs"))
-            }
-            run(client)
-        } else if (!isReset){
-            player.sendSystemMessage(Component.literal("Reset infinite stairs"))
-            reset()
-        }
     }
 
     fun run(client: Minecraft) {
         val player = client.player?: return
 
-        isReset = false
+        if (state == 0) return
+        if (client.gui.screen() == null) return
+        if (!player.inventory.getItem(5).item.descriptionId.contains("lever")) return
         var carpetPos = 0
         var headPos = 0
-
+        var facingRight = false
         for (i in 19..25) {
             val item = player.inventory.getItem(i)
-            if (item.itemName.string.contains("Carpet")) {
-                carpetPos = i - 18
+            if (item.item.descriptionId.contains("carpet")) {
+                carpetPos = i
             }
-            if (item.itemName.string.contains("Head")) {
-                headPos = i - 18
+            if (item.item.descriptionId.contains("head")) {
+                headPos = i
                 facingRight = item.displayName.string.contains(">")
             }
         }
-        if (carpetPos == 0 || headPos == 0) return  // invalid config
-        if (carpetPos != headPos - 1 && carpetPos != headPos + 1) return  // invalid config
         if (headPos == oldHeadPos) return  // already reported
+        if (carpetPos == 0 || headPos == 0) return
+        if (carpetPos != headPos - 1 && carpetPos != headPos + 1) {
+            if (!isReset) {
+                player.sendSystemMessage(Component.translatable("text.vktabe.kaidan.reset"))
+                reset()
+            }
+            return
+        }
+
+        // Game start
+        if (isReset) {
+            player.sendSystemMessage(Component.translatable("text.vktabe.kaidan.running"))
+        }
+        isReset = false
 
         val goRight = carpetPos == headPos + 1
-        val doLeftClick = (goRight && facingRight) || (!goRight && !facingRight)
+        val doLeftClick = goRight == facingRight  // both true (go right) or both false (go left)
 
         if (state and 1 == 1) {
             // Waiting a bit
@@ -72,7 +66,7 @@ class Kaidan {
         }
         if (state and 2 == 2) {
             // Debug message / Manual
-            player.sendSystemMessage(Component.literal(if (doLeftClick) "Left" else "Right"))
+            player.sendSystemMessage(Component.translatable("text.vktabe.kaidan.click.${if (doLeftClick) "left" else "right"}"))
         }
 
         // Avoid spamming
