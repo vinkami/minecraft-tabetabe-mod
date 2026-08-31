@@ -5,6 +5,7 @@ import com.vinkami.tabetabe.VinkamiTabetabe.MOD_ID
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
+//import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 import net.minecraft.client.KeyMapping
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
@@ -23,19 +24,11 @@ object VinkamiTabetabeClient : ClientModInitializer {
 	)
 
 	override fun onInitializeClient() {
+//		val hud = DisplayHUD()
 		val kaidan = Kaidan()
 
 		ClientTickEvents.END_CLIENT_TICK.register { client ->
-			val player = client.player?: return@register
-			if (!kaidan.running) return@register
-			if (player.inventory.getItem(5).itemName.string == "Lever") {
-				if (kaidan.isReset) {
-					player.sendSystemMessage(Component.literal("Running infinite stairs"))
-				}
-				kaidan.run(client)
-			} else if (!kaidan.isReset){
-				player.sendSystemMessage(Component.literal("Reset infinite stairs"))
-				kaidan.reset()
+//			if (hud.font == null) hud.font = client.font
 			while (this.kaidan_key.consumeClick()) {
 				kaidan.running = !kaidan.running
 				client.player?.sendSystemMessage(Component.literal("Auto infinite stairs ${if (kaidan.running) "activated" else "deactivated"}"))
@@ -43,5 +36,6 @@ object VinkamiTabetabeClient : ClientModInitializer {
 
 			kaidan.call(client)
 		}
+//		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "tabehud"), hud.render)
 	}
 }
