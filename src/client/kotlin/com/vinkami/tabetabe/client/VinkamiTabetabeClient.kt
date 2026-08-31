@@ -30,8 +30,10 @@ object VinkamiTabetabeClient : ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register { client ->
 //			if (hud.font == null) hud.font = client.font
 			while (this.kaidan_key.consumeClick()) {
-				kaidan.running = !kaidan.running
-				client.player?.sendSystemMessage(Component.literal("Auto infinite stairs ${if (kaidan.running) "activated" else "deactivated"}"))
+				kaidan.state += 1
+				kaidan.state %= 4
+				val status = arrayOf("Stopped", "Automatic", "Text Hint", "Auto+Text")[kaidan.state]
+				client.player?.sendSystemMessage(Component.literal("Auto infinite stairs: $status"))
 			}
 
 			kaidan.call(client)

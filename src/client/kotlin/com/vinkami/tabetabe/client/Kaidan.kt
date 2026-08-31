@@ -4,10 +4,11 @@ import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import net.minecraft.world.inventory.ContainerInput
 import java.lang.Thread.sleep
+import kotlin.random.Random
 
 
 class Kaidan {
-    var running = false
+    var state = 0  // 0: Stop; 1: Auto run; 2: Text hint; 3: Both
     var isReset = true
     private var oldHeadPos = 0
     private var facingRight = true
@@ -21,9 +22,8 @@ class Kaidan {
     fun call(client: Minecraft) {
         val player = client.player?: return
         val screen = client.gui.screen()
-        val menu = player.containerMenu
 
-        if (!running) return
+        if (state == 0) return
         if (screen == null) return
 
         if (player.inventory.getItem(5).itemName.string == "Lever") {
@@ -51,6 +51,7 @@ class Kaidan {
             }
             if (item.itemName.string.contains("Head")) {
                 headPos = i - 18
+                facingRight = item.displayName.string.contains(">")
             }
         }
         if (carpetPos == 0 || headPos == 0) return  // invalid config
@@ -60,18 +61,21 @@ class Kaidan {
         val goRight = carpetPos == headPos + 1
         val doLeftClick = (goRight && facingRight) || (!goRight && !facingRight)
 
-        // Debug message / Manual
-        player.sendSystemMessage(Component.literal(if (doLeftClick) "Left" else "Right"))
-
-        // Actual clicking
-        sleep(50)
-        val leverMenuSlot = player.containerMenu.findSlot(player.inventory, 4).asInt
-        val buttonNum = if (doLeftClick) 0 else 8
-        player.containerMenu.clicked(leverMenuSlot, buttonNum, ContainerInput.SWAP, player)
-
-        if (!doLeftClick) {
-            facingRight = !facingRight
+        if (state and 1 == 1) {
+            // Waiting a bit
+            val sleepTime = Random.nextInt(10, 120).toLong()
+            sleep(sleepTime)
+            // Actual clicking
+            val leverMenuSlot = player.containerMenu.findSlot(player.inventory, 4).asInt
+            val buttonNum = if (doLeftClick) 0 else 1
+            client.gameMode?.handleContainerInput(player.containerMenu.containerId, leverMenuSlot, buttonNum, ContainerInput.PICKUP, player)
         }
+        if (state and 2 == 2) {
+            // Debug message / Manual
+            player.sendSystemMessage(Component.literal(if (doLeftClick) "Left" else "Right"))
+        }
+
+        // Avoid spamming
         oldHeadPos = headPos
     }
 }
