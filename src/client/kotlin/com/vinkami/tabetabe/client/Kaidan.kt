@@ -2,6 +2,8 @@ package com.vinkami.tabetabe.client
 
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
+import net.minecraft.world.inventory.ContainerInput
+import java.lang.Thread.sleep
 
 
 class Kaidan {
@@ -16,17 +18,34 @@ class Kaidan {
         isReset = true
     }
 
+    fun call(client: Minecraft) {
+        val player = client.player?: return
+        val screen = client.gui.screen()
+        val menu = player.containerMenu
+
+        if (!running) return
+        if (screen == null) return
+
+        if (player.inventory.getItem(5).itemName.string == "Lever") {
+            if (isReset) {
+                player.sendSystemMessage(Component.literal("Running infinite stairs"))
+            }
+            run(client)
+        } else if (!isReset){
+            player.sendSystemMessage(Component.literal("Reset infinite stairs"))
+            reset()
+        }
+    }
+
     fun run(client: Minecraft) {
         val player = client.player?: return
-        if (!running) return
+
         isReset = false
         var carpetPos = 0
         var headPos = 0
 
-        val inventory = player.inventory
-
         for (i in 19..25) {
-            val item = inventory.getItem(i)
+            val item = player.inventory.getItem(i)
             if (item.itemName.string.contains("Carpet")) {
                 carpetPos = i - 18
             }
@@ -40,13 +59,19 @@ class Kaidan {
 
         val goRight = carpetPos == headPos + 1
         val doLeftClick = (goRight && facingRight) || (!goRight && !facingRight)
-        if (doLeftClick) {
-            player.sendSystemMessage(Component.literal("1"))
-        } else {
-            player.sendSystemMessage(Component.literal("9"))
+
+        // Debug message / Manual
+        player.sendSystemMessage(Component.literal(if (doLeftClick) "Left" else "Right"))
+
+        // Actual clicking
+        sleep(50)
+        val leverMenuSlot = player.containerMenu.findSlot(player.inventory, 4).asInt
+        val buttonNum = if (doLeftClick) 0 else 8
+        player.containerMenu.clicked(leverMenuSlot, buttonNum, ContainerInput.SWAP, player)
+
+        if (!doLeftClick) {
             facingRight = !facingRight
         }
-
         oldHeadPos = headPos
     }
 }

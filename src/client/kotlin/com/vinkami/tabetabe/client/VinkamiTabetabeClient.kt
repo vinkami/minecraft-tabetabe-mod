@@ -24,12 +24,7 @@ object VinkamiTabetabeClient : ClientModInitializer {
 
 	override fun onInitializeClient() {
 		val kaidan = Kaidan()
-		ClientTickEvents.END_CLIENT_TICK.register { client ->
-			while (this.kaidan_key.consumeClick()) {
-				kaidan.running = !kaidan.running
-				client.player?.sendSystemMessage(Component.literal("Auto infinite stairs ${if (kaidan.running) "activated" else "deactivated"}"))
-			}
-		}
+
 		ClientTickEvents.END_CLIENT_TICK.register { client ->
 			val player = client.player?: return@register
 			if (!kaidan.running) return@register
@@ -41,8 +36,12 @@ object VinkamiTabetabeClient : ClientModInitializer {
 			} else if (!kaidan.isReset){
 				player.sendSystemMessage(Component.literal("Reset infinite stairs"))
 				kaidan.reset()
+			while (this.kaidan_key.consumeClick()) {
+				kaidan.running = !kaidan.running
+				client.player?.sendSystemMessage(Component.literal("Auto infinite stairs ${if (kaidan.running) "activated" else "deactivated"}"))
 			}
 
+			kaidan.call(client)
 		}
 	}
 }
