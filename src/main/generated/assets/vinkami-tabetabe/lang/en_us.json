@@ -1,14 +1,13 @@
 {
   "key.category.vktabe.tabetabe": "Tabetabe",
   "key.vktabe.kaidan": "Infinite Stairs Helper",
-  "text.vktabe.kaidan.click.left": "Click Left",
-  "text.vktabe.kaidan.click.right": "Click Right",
+  "text.vktabe.kaidan.click.left": "Action: Left Click",
+  "text.vktabe.kaidan.click.right": "Action: Right Click",
   "text.vktabe.kaidan.overlay.button": "Mode",
   "text.vktabe.kaidan.overlay.title": "Infinite Stairs Helper",
-  "text.vktabe.kaidan.reset": "Resetting infinite stairs",
-  "text.vktabe.kaidan.running": "Running infinite stairs",
-  "text.vktabe.kaidan.status.auto": "Auto infinite stairs: Automatic",
-  "text.vktabe.kaidan.status.both": "Auto infinite stairs: Auto+Text",
-  "text.vktabe.kaidan.status.stop": "Auto infinite stairs: Stopped",
-  "text.vktabe.kaidan.status.text": "Auto infinite stairs: Text Hint"
+  "text.vktabe.kaidan.reset": "Resetting Infinite Stairs",
+  "text.vktabe.kaidan.running": "Running Infinite Stairs",
+  "text.vktabe.kaidan.status.auto": "Auto Infinite Stairs: Working",
+  "text.vktabe.kaidan.status.stop": "Auto Infinite Stairs: Stopped",
+  "text.vktabe.kaidan.status.text": "Auto Infinite Stairs: Text Only"
 }

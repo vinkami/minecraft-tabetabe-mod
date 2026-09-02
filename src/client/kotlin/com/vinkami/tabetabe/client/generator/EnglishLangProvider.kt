@@ -12,15 +12,15 @@ class EnglishLangProvider(dataOutput: FabricPackOutput, registryLookup: Completa
         translationBuilder.add("key.category.vktabe.tabetabe", "Tabetabe")
         translationBuilder.add("key.vktabe.kaidan", "Infinite Stairs Helper")
 
-        translationBuilder.add("text.vktabe.kaidan.status.stop", "Auto infinite stairs: Stopped")
-        translationBuilder.add("text.vktabe.kaidan.status.auto", "Auto infinite stairs: Automatic")
-        translationBuilder.add("text.vktabe.kaidan.status.text", "Auto infinite stairs: Text Hint")
-        translationBuilder.add("text.vktabe.kaidan.status.both", "Auto infinite stairs: Auto+Text")
+        translationBuilder.add("text.vktabe.kaidan.status.stop", "Auto Infinite Stairs: Stopped")
+        translationBuilder.add("text.vktabe.kaidan.status.auto", "Auto Infinite Stairs: Working")
+        translationBuilder.add("text.vktabe.kaidan.status.text", "Auto Infinite Stairs: Text Only")
 
-        translationBuilder.add("text.vktabe.kaidan.running", "Running infinite stairs")
-        translationBuilder.add("text.vktabe.kaidan.reset", "Resetting infinite stairs")
-        translationBuilder.add("text.vktabe.kaidan.click.left", "Click Left")
-        translationBuilder.add("text.vktabe.kaidan.click.right", "Click Right")
+        translationBuilder.add("text.vktabe.kaidan.running", "Running Infinite Stairs")
+        translationBuilder.add("text.vktabe.kaidan.reset", "Resetting Infinite Stairs")
+
+        translationBuilder.add("text.vktabe.kaidan.click.left", "Action: Left Click")
+        translationBuilder.add("text.vktabe.kaidan.click.right", "Action: Right Click")
 
         translationBuilder.add("text.vktabe.kaidan.overlay.title", "Infinite Stairs Helper")
         translationBuilder.add("text.vktabe.kaidan.overlay.button", "Mode")
