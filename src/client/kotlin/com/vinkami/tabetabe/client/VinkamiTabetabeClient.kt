@@ -26,17 +26,13 @@ object VinkamiTabetabeClient : ClientModInitializer {
 		)
 	)
 
-//	/** Overlay widgets we injected, kept per-screen so re-init doesn't duplicate them. */
-//	private val injectedOverlays = WeakHashMap<Screen, List<AbstractWidget>>()
-
 	override fun onInitializeClient() {
 		ClientTickEvents.END_CLIENT_TICK.register { client ->
 			while (this.kaidanKey.consumeClick()) {
 				kaidan.changeState()
-				val status = arrayOf("stop", "auto", "text", "both")[kaidan.state]
-				client.player?.sendSystemMessage(Component.translatable("text.vktabe.kaidan.status.$status"))
+				client.player?.sendSystemMessage(Component.translatable("text.vktabe.kaidan.status.${kaidan.status}"))
 			}
-			kaidan.run(client)
+			kaidan.runWithResetCheck(client)
 		}
 
 		ScreenEvents.AFTER_INIT.register { client, screen, scaledWidth, scaledHeight ->
@@ -45,39 +41,4 @@ object VinkamiTabetabeClient : ClientModInitializer {
 			}
 		}
 	}
-
-//	private fun injectKaidanOverlay(screen: AbstractContainerScreen<*>, kaidan: Kaidan) {
-//		// Remove a previously injected overlay for this screen instance (re-init / resize).
-//		injectedOverlays.remove(screen)?.forEach { Screens.getWidgets(screen).remove(it) }
-//
-//		// --- Text widget: shows the current kaidan status --------------------
-//		val lines = KaidanWidget(screen.getFont()) { kaidanLines(kaidan) }
-//		lines.setPosition(screen.width - 172, 8)
-//
-//		// --- Button: cycle the kaidan mode without needing the keyboard ------
-//		val toggleButton = Button.builder(
-//			Component.translatable("text.vktabe.kaidan.overlay.button.toggle"),
-//			Button.OnPress {
-//				kaidan.changeState()
-//			}
-//		)
-//			.bounds(screen.width - 172, 8 + lines.height + 4, 60, 20)
-//			.build()
-//
-//		// Screens.getWidgets returns a live list backed by the screen's
-//		// renderables + children + narratables, so the injected widget is
-//		// drawn and receives mouse/keyboard input automatically.
-//		Screens.getWidgets(screen).add(lines)
-//		Screens.getWidgets(screen).add(toggleButton)
-//		injectedOverlays[screen] = listOf(lines, toggleButton)
-//	}
-//
-//	private fun kaidanLines(kaidan: Kaidan): List<Component> {
-//		val status = arrayOf("stop", "auto", "text", "both")[kaidan.state]
-//		return listOf(
-//			Component.translatable("text.vktabe.kaidan.overlay.title"),
-//			Component.translatable("text.vktabe.kaidan.status.$status"),
-//			Component.translatable("text.vktabe.kaidan.overlay.hint")
-//		)
-//	}
 }
