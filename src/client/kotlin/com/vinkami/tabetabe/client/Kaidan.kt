@@ -3,9 +3,6 @@ package com.vinkami.tabetabe.client
 import net.fabricmc.fabric.api.client.screen.v1.Screens
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.components.AbstractWidget
-import net.minecraft.client.gui.components.Button
-import net.minecraft.client.gui.components.PlainTextButton
-import net.minecraft.client.gui.components.StringWidget
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.network.chat.Component
@@ -15,27 +12,41 @@ import kotlin.random.Random
 
 
 class Kaidan {
-    var state = 0  // 0: Stop; 1: Auto run; 2: Text hint; 3: Both
-    val status get() = arrayOf("stop", "auto", "text", "both")[state]
+    var state = 0  // 0: Stop; 1: Work; 2: Text Only
+    val status get() = arrayOf("stop", "auto", "text")[state]
     private var widgets = HashMap<Screen, List<AbstractWidget>>()
     private var isReset = true
     private var oldHeadPos = 0
+    var doLeftClick: Boolean? = null  // pass to KaidanWidget
 
     fun reset() {
         oldHeadPos = 0
+        doLeftClick = null
         isReset = true
     }
 
     fun changeState() {
-        state = (state + 1) % 4
+        state = (state + 1) % 3
     }
 
-    fun run(client: Minecraft) {
+    fun runWithResetCheck(client: Minecraft) {
         val player = client.player?: return
+        val canDoReset = !run(client)
+        if (canDoReset && !isReset) {
+            player.sendSystemMessage(Component.translatable("text.vktabe.kaidan.reset"))
+            reset()
+        }
+    }
 
-        if (state == 0) return
-        if (client.gui.screen() == null) return
-        if (!player.inventory.getItem(5).item.descriptionId.contains("lever")) return
+    fun run(client: Minecraft): Boolean {
+        // Return: true if successfully determined left/right click (in game), false otherwise (outside game, can reset)
+        val player = client.player?: return false
+
+        if (state == 0) return false
+        if (client.gui.screen() == null) return false
+        if (!player.inventory.getItem(5).item.descriptionId.contains("lever")) return false  // center lever will be picked up, check other slots instead
+        val leverMenuSlot = player.containerMenu.findSlot(player.inventory, 4)
+        if (leverMenuSlot.isEmpty) return false  // opened inventory, not container
         var carpetPos = 0
         var headPos = 0
         var facingRight = false
@@ -49,15 +60,9 @@ class Kaidan {
                 facingRight = item.displayName.string.contains(">")
             }
         }
-        if (headPos == oldHeadPos) return  // already reported
-        if (carpetPos == 0 || headPos == 0) return
-        if (carpetPos != headPos - 1 && carpetPos != headPos + 1) {
-            if (!isReset) {
-                player.sendSystemMessage(Component.translatable("text.vktabe.kaidan.reset"))
-                reset()
-            }
-            return
-        }
+        if (carpetPos == 0 || headPos == 0) return false
+        if (carpetPos != headPos - 1 && carpetPos != headPos + 1) return false
+        if (headPos == oldHeadPos) return true  // already reported, don't reset
 
         // Game start
         if (isReset) {
@@ -66,37 +71,27 @@ class Kaidan {
         isReset = false
 
         val goRight = carpetPos == headPos + 1
-        val doLeftClick = goRight == facingRight  // both true (go right) or both false (go left)
+        doLeftClick = goRight == facingRight  // both true (go right) or both false (go left)
 
-        if (state and 1 == 1) {
+        if (state == 1) {
             // Waiting a bit
             val sleepTime = Random.nextInt(10, 120).toLong()
             sleep(sleepTime)
             // Actual clicking
-            val leverMenuSlot = player.containerMenu.findSlot(player.inventory, 4).asInt
-            val buttonNum = if (doLeftClick) 0 else 1
-            client.gameMode?.handleContainerInput(player.containerMenu.containerId, leverMenuSlot, buttonNum, ContainerInput.PICKUP, player)
-        }
-        if (state and 2 == 2) {
-            // Debug message / Manual
-            player.sendSystemMessage(Component.translatable("text.vktabe.kaidan.click.${if (doLeftClick) "left" else "right"}"))
+            val buttonNum = if (doLeftClick!!) 0 else 1
+            client.gameMode?.handleContainerInput(player.containerMenu.containerId, leverMenuSlot.asInt, buttonNum, ContainerInput.PICKUP, player)
         }
 
-        // Avoid spamming
-        oldHeadPos = headPos
+        oldHeadPos = headPos  // avoid spamming
+        return true
     }
 
     fun injectWidget(client: Minecraft, screen: AbstractContainerScreen<*>, scaledWidth: Int, scaledHeight: Int) {
         widgets.remove(screen)?.forEach { Screens.getWidgets(screen).remove(it) }
         val font = screen.font
-        val title = StringWidget((scaledWidth * 0.2).toInt(), (scaledHeight * 0.5).toInt(), 160, 20, Component.translatable("text.vktabe.kaidan.overlay.title"), font)
-        val status = StringWidget((scaledWidth * 0.2).toInt(), (scaledHeight * 0.5 + 10).toInt(), 160, 20, Component.translatable("text.vktabe.kaidan.status.$status"), font)
-        val button = Button.builder(Component.translatable("text.vktabe.kaidan.overlay.button")) { changeState() }
-            .bounds((scaledWidth * 0.2).toInt(), (scaledHeight * 0.5 + 30).toInt(), 60, 20).build()
+        val widget = KaidanWidget(this, font, (scaledWidth * 0.2).toInt(), (scaledHeight * 0.5).toInt(),  160, 40)
 
-        val test = StringWidget((scaledWidth * 0.2).toInt(), (scaledHeight * 0.5 + 50).toInt(), 160, 20, Component.literal("(${screen.width}x${screen.height})"), font)
-
-        widgets[screen] = listOf(title, status, button, test)
+        widgets[screen] = listOf(widget, widget.button)
         widgets[screen]!!.forEach { Screens.getWidgets(screen).add(it) }
     }
 }
