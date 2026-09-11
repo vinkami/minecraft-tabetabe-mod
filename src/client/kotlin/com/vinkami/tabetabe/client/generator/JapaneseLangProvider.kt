@@ -24,5 +24,7 @@ class JapaneseLangProvider(dataOutput: FabricPackOutput, registryLookup: Complet
 
         translationBuilder.add("text.vktabe.kaidan.overlay.title", "無限階段アシスト")
         translationBuilder.add("text.vktabe.kaidan.overlay.button", "モード")
+
+        translationBuilder.add("screen.vktabe.kaidan", "無限階段アシスト")
     }
 }

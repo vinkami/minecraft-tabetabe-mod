@@ -25,12 +25,13 @@ object VinkamiTabetabeClient : ClientModInitializer {
 			this.tabeCategory
 		)
 	)
+	private var kaidanScreen: KaidanScreen? = null
 
 	override fun onInitializeClient() {
 		ClientTickEvents.END_CLIENT_TICK.register { client ->
 			while (this.kaidanKey.consumeClick()) {
-				kaidan.changeState()
-				client.player?.sendSystemMessage(Component.translatable("text.vktabe.kaidan.status.${kaidan.status}"))
+				kaidanScreen = if (kaidanScreen == null) KaidanScreen(Component.translatable("screen.vktabe.kaidan")) else null
+				client.gui.setScreen(kaidanScreen)
 			}
 			kaidan.runWithResetCheck(client)
 		}

@@ -24,5 +24,7 @@ class EnglishLangProvider(dataOutput: FabricPackOutput, registryLookup: Completa
 
         translationBuilder.add("text.vktabe.kaidan.overlay.title", "Infinite Stairs Helper")
         translationBuilder.add("text.vktabe.kaidan.overlay.button", "Mode")
+
+        translationBuilder.add("screen.vktabe.kaidan", "Infinite Stairs Helper")
     }
 }

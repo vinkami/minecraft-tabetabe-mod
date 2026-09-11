@@ -12,8 +12,13 @@ import kotlin.random.Random
 
 
 class Kaidan {
+    // Settings
+    var doSleep = true
+    var sleepTimeMin = 10
+    var sleepTimeMax = 120
     var state = 0  // 0: Stop; 1: Work; 2: Text Only
     val status get() = arrayOf("stop", "auto", "text")[state]
+
     private var widgets = HashMap<Screen, List<AbstractWidget>>()
     private var isReset = true
     private var oldHeadPos = 0
@@ -38,7 +43,7 @@ class Kaidan {
         }
     }
 
-    fun run(client: Minecraft): Boolean {
+    private fun run(client: Minecraft): Boolean {
         // Return: true if successfully determined left/right click (in game), false otherwise (outside game, can reset)
         val player = client.player?: return false
 
@@ -75,8 +80,10 @@ class Kaidan {
 
         if (state == 1) {
             // Waiting a bit
-            val sleepTime = Random.nextInt(10, 120).toLong()
-            sleep(sleepTime)
+            if (doSleep) {
+                val sleepTime = Random.nextInt(sleepTimeMin, sleepTimeMax).toLong()
+                sleep(sleepTime)
+            }
             // Actual clicking
             val buttonNum = if (doLeftClick!!) 0 else 1
             client.gameMode?.handleContainerInput(player.containerMenu.containerId, leverMenuSlot.asInt, buttonNum, ContainerInput.PICKUP, player)
