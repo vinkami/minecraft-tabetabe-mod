@@ -26,5 +26,19 @@ class EnglishLangProvider(dataOutput: FabricPackOutput, registryLookup: Completa
         translationBuilder.add("text.vktabe.kaidan.overlay.button", "Mode")
 
         translationBuilder.add("screen.vktabe.kaidan", "Infinite Stairs Helper")
+
+        translationBuilder.add("option.vktabe.kaidan.mode", "Mode")
+        translationBuilder.add("option.vktabe.kaidan.mode.stop", "Stopped")
+        translationBuilder.add("option.vktabe.kaidan.mode.auto", "Working")
+        translationBuilder.add("option.vktabe.kaidan.mode.text", "Text Only")
+
+        translationBuilder.add("option.vktabe.kaidan.delay", "Click delay")
+        translationBuilder.add("option.vktabe.kaidan.delay.none", "No delay")
+        translationBuilder.add("option.vktabe.kaidan.delay.fixed", "Fixed delay")
+        translationBuilder.add("option.vktabe.kaidan.delay.random", "Random delay")
+
+        translationBuilder.add("option.vktabe.kaidan.sleep_time.fixed", "Delay")
+        translationBuilder.add("option.vktabe.kaidan.sleep_time.min", "Min delay")
+        translationBuilder.add("option.vktabe.kaidan.sleep_time.max", "Max delay")
     }
 }

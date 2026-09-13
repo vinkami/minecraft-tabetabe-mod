@@ -26,5 +26,19 @@ class JapaneseLangProvider(dataOutput: FabricPackOutput, registryLookup: Complet
         translationBuilder.add("text.vktabe.kaidan.overlay.button", "モード")
 
         translationBuilder.add("screen.vktabe.kaidan", "無限階段アシスト")
+
+        translationBuilder.add("option.vktabe.kaidan.mode", "モード")
+        translationBuilder.add("option.vktabe.kaidan.mode.stop", "停止")
+        translationBuilder.add("option.vktabe.kaidan.mode.auto", "執行")
+        translationBuilder.add("option.vktabe.kaidan.mode.text", "テキストのみ")
+
+        translationBuilder.add("option.vktabe.kaidan.delay", "クリック間隔")
+        translationBuilder.add("option.vktabe.kaidan.delay.none", "なし")
+        translationBuilder.add("option.vktabe.kaidan.delay.fixed", "固定")
+        translationBuilder.add("option.vktabe.kaidan.delay.random", "ランダム")
+
+        translationBuilder.add("option.vktabe.kaidan.sleep_time.fixed", "間隔")
+        translationBuilder.add("option.vktabe.kaidan.sleep_time.min", "最小間隔")
+        translationBuilder.add("option.vktabe.kaidan.sleep_time.max", "最大間隔")
     }
 }
