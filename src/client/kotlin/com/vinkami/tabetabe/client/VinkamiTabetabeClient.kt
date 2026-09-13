@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
-import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 
 object VinkamiTabetabeClient : ClientModInitializer {
@@ -25,13 +24,13 @@ object VinkamiTabetabeClient : ClientModInitializer {
 			this.tabeCategory
 		)
 	)
-	private var kaidanScreen: KaidanScreen? = null
 
 	override fun onInitializeClient() {
 		ClientTickEvents.END_CLIENT_TICK.register { client ->
 			while (this.kaidanKey.consumeClick()) {
-				kaidanScreen = if (kaidanScreen == null) KaidanScreen(Component.translatable("screen.vktabe.kaidan")) else null
-				client.gui.setScreen(kaidanScreen)
+				val current = client.gui.screen()
+				if (current is KaidanScreen) continue
+				client.gui.setScreen(KaidanScreen(this.kaidan, current, this.kaidanKey))
 			}
 			kaidan.runWithResetCheck(client)
 		}
