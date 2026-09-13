@@ -12,12 +12,28 @@ import kotlin.random.Random
 
 
 class Kaidan {
+    companion object {
+        const val STATE_STOP = 0
+        const val STATE_AUTO = 1
+        const val STATE_TEXT = 2
+
+        val STATE_VALUES = listOf(STATE_STOP, STATE_AUTO, STATE_TEXT)
+        val STATUS_KEYS = listOf("stop", "auto", "text")
+
+        const val MIN_SLEEP_MS = 0
+        const val MAX_SLEEP_MS = 1000
+    }
+
     // Settings
     var doSleep = true
     var sleepTimeMin = 10
     var sleepTimeMax = 120
-    var state = 0  // 0: Stop; 1: Work; 2: Text Only
-    val status get() = arrayOf("stop", "auto", "text")[state]
+    var state = STATE_STOP  // 0: Stop; 1: Work; 2: Text Only
+    val status get() = STATUS_KEYS[state]
+
+    fun clampMin(value: Int): Int = value.coerceIn(MIN_SLEEP_MS, (sleepTimeMax - 1).coerceAtLeast(MIN_SLEEP_MS))
+
+    fun clampMax(value: Int): Int = value.coerceIn((sleepTimeMin + 1).coerceAtMost(MAX_SLEEP_MS), MAX_SLEEP_MS)
 
     private var widgets = HashMap<Screen, List<AbstractWidget>>()
     private var isReset = true
@@ -31,7 +47,7 @@ class Kaidan {
     }
 
     fun changeState() {
-        state = (state + 1) % 3
+        state = STATE_VALUES[(STATE_VALUES.indexOf(state) + 1).mod(STATE_VALUES.size)]
     }
 
     fun runWithResetCheck(client: Minecraft) {
@@ -47,7 +63,7 @@ class Kaidan {
         // Return: true if successfully determined left/right click (in game), false otherwise (outside game, can reset)
         val player = client.player?: return false
 
-        if (state == 0) return false
+        if (state == STATE_STOP) return false
         if (client.gui.screen() == null) return false
         if (!player.inventory.getItem(5).item.descriptionId.contains("lever")) return false  // center lever will be picked up, check other slots instead
         val leverMenuSlot = player.containerMenu.findSlot(player.inventory, 4)
@@ -78,7 +94,7 @@ class Kaidan {
         val goRight = carpetPos == headPos + 1
         doLeftClick = goRight == facingRight  // both true (go right) or both false (go left)
 
-        if (state == 1) {
+        if (state == STATE_AUTO) {
             // Waiting a bit
             if (doSleep) {
                 val sleepTime = Random.nextInt(sleepTimeMin, sleepTimeMax).toLong()
