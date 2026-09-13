@@ -10,6 +10,7 @@ import com.vinkami.tabetabe.client.Kaidan.Companion.STATE_VALUES
 import com.vinkami.tabetabe.client.Kaidan.Companion.STATUS_KEYS
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.gui.components.Button
+import net.minecraft.client.gui.components.Checkbox
 import net.minecraft.client.gui.components.CycleButton
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.components.StringWidget
@@ -20,10 +21,11 @@ import net.minecraft.network.chat.CommonComponents
 import net.minecraft.network.chat.Component
 
 /**
- * Settings screen of the Infinite Stairs helper, opened with the `key.vktabe.kaidan` keybind.
- * Every change is written straight into [kaidan] and takes effect immediately.
+ * Settings screen of the Infinite Stairs helper, opened with the `key.vktabe.kaidan` keybind or the
+ * settings button on the overlay. Every change is written straight into [kaidan] and takes effect
+ * immediately.
  *
- * Each delay is editable both by dragging a slider and by typing an exact number in the box on the
+ * Each delay is editable both by dragging a slider and by typing an exact number in the box to the
  * right of it; the two are kept in sync.
  */
 class KaidanScreen(
@@ -34,6 +36,7 @@ class KaidanScreen(
 	private var titleWidget: StringWidget? = null
 	private var modeButton: CycleButton<Int>? = null
 	private var delayButton: CycleButton<Int>? = null
+	private var hintCheckbox: Checkbox? = null
 	private var doneButton: Button? = null
 	private val rows = LinkedHashMap<String, DelayRow>()
 
@@ -86,6 +89,17 @@ class KaidanScreen(
 			MIN_SLEEP_MS + 1, MAX_SLEEP_MS, kaidan.sleepTimeMax,
 		) { value -> kaidan.setSleepMax(value) }
 
+		val hint = Checkbox.builder(Component.translatable("option.vktabe.kaidan.show_hint"), font)
+			.maxWidth(panelWidth)
+			.selected(kaidan.showHint)
+			.onValueChange { _, value ->
+				kaidan.showHint = value
+				relayout()
+			}
+			.build()
+		hintCheckbox = hint
+		addRenderableWidget(hint)
+
 		doneButton = addRenderableWidget(
 			Button.builder(CommonComponents.GUI_DONE) { onClose() }.size(panelWidth, ROW).build()
 		)
@@ -103,7 +117,8 @@ class KaidanScreen(
 			DELAY_RANDOM -> listOf("min", "max")
 			else -> emptyList()
 		}
-		val totalHeight = TITLE_GAP + ROW + GAP + ROW + GAP + visibleKeys.size * (ROW + GAP) + ROW
+		val hintHeight = hintCheckbox?.height ?: ROW
+		val totalHeight = TITLE_GAP + ROW + GAP + ROW + GAP + visibleKeys.size * (ROW + GAP) + hintHeight + GAP + ROW
 		var y = ((height - totalHeight) / 2).coerceAtLeast(8)
 
 		titleWidget?.let {
@@ -121,10 +136,16 @@ class KaidanScreen(
 			val visible = key in visibleKeys
 			row.setVisible(visible)
 			if (visible) {
-				row.setPosition(panelLeft, sliderX, fieldX, y)
+				row.setPosition(sliderX, fieldX, y)
 				y += ROW + GAP
 			}
 		}
+
+		hintCheckbox?.let {
+			it.setX(panelLeft)
+			it.setY(y)
+		}
+		y += hintHeight + GAP
 
 		doneButton?.let { it.setX(panelLeft); it.setY(y) }
 	}
@@ -137,15 +158,15 @@ class KaidanScreen(
 		initialValue: Int,
 		apply: (Int) -> Unit,
 	): DelayRow {
-		val slider = IntSlider(label, minValue, maxValue, 0, 0, sliderWidth, initialValue) { value ->
+		val slider = IntSlider(label, minValue, maxValue, sliderX, 0, sliderWidth, initialValue) { value ->
 			apply(value)
 			resync()
 		}
-		val field = IntField(font, 0, 0, FIELD_WIDTH, minValue, maxValue, initialValue, label) { value ->
+		val field = IntField(font, fieldX, 0, FIELD_WIDTH, minValue, maxValue, initialValue, label) { value ->
 			apply(value)
 			resync()
 		}
-		val labelWidget = StringWidget(0, 0, LABEL_WIDTH, 9, label, font)
+		val labelWidget = StringWidget(panelLeft, 0, LABEL_WIDTH, 9, label, font)
 		addRenderableWidget(slider)
 		addRenderableWidget(field.box)
 		addRenderableWidget(labelWidget)
@@ -220,7 +241,7 @@ class KaidanScreen(
 			initialValue.coerceIn(0, suffixes.lastIndex),
 		)
 			.withValues(values)
-			.create(0, 0, panelWidth, ROW, name) { _, value -> onChanged(value) }
+			.create(panelLeft, 0, panelWidth, ROW, name) { _, value -> onChanged(value) }
 	}
 
 	override fun onClose() {
@@ -244,8 +265,7 @@ class KaidanScreen(
 			}
 		}
 
-		fun setPosition(left: Int, sliderX: Int, fieldX: Int, y: Int) {
-			label.setX(left)
+		fun setPosition(sliderX: Int, fieldX: Int, y: Int) {
 			label.setY(y + (ROW - 9) / 2)
 			slider.setX(sliderX)
 			slider.setY(y)

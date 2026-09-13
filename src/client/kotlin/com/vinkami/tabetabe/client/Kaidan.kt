@@ -1,6 +1,8 @@
 package com.vinkami.tabetabe.client
 
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.Screens
+import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.screens.Screen
@@ -31,13 +33,61 @@ class Kaidan {
         const val MAX_SLEEP_MS = 1000
     }
 
+    enum class Setup {
+        /** Lever, carpet and head all found next to each other. */
+        READY,
+
+        NO_LEVER,
+        NO_CARPET,
+        NO_HEAD,
+        NOT_ADJACENT,
+        ;
+
+        val key get() = "text.vktabe.kaidan.setup.${name.lowercase()}"
+    }
+
     // Settings
     var delayMode = DELAY_RANDOM  // 0: no delay; 1: fixed delay; 2: random delay
     var sleepTimeFixed = 60
     var sleepTimeMin = 10
     var sleepTimeMax = 120
     var state = STATE_STOP  // 0: Stop; 1: Work; 2: Text Only
+    var showHint = true  // draw the keybind hint on the overlay
     val status get() = STATUS_KEYS[state]
+
+    /** Rendered label of the settings keybind, e.g. "K". */
+    val keybindLabel: Component
+        get() = cachedKeybindLabel ?: keybindLabelProvider().also { cachedKeybindLabel = it }
+
+    /** What the overlay shows: why the helper is idle, or that it is armed. */
+    var setup = Setup.NO_LEVER
+        private set
+
+    /** How many lever clicks the helper has sent since the game started. */
+    var clickCount = 0
+        private set
+
+    /** Where the player dropped the overlay panel; shared by every container screen. */
+    var panelX = -1
+    var panelY = -1
+
+    /** Set by the client initializer; the panel's settings button calls this. */
+    var openSettings: () -> Unit = {}
+
+    /** Short description of the configured delay, for the overlay. */
+    val delayText: Component
+        get() = when (delayMode) {
+            DELAY_NONE -> Component.translatable("text.vktabe.kaidan.delay.none")
+            DELAY_FIXED -> Component.translatable(
+                "text.vktabe.kaidan.delay.fixed",
+                Component.literal("${sleepTimeFixed}ms"),
+            )
+            else -> Component.translatable(
+                "text.vktabe.kaidan.delay.random",
+                Component.literal("${sleepTimeMin}ms"),
+                Component.literal("${sleepTimeMax}ms"),
+            )
+        }
 
     // Keep sleepTimeMin < sleepTimeMax so Random.nextInt never throws
     fun setSleepMin(value: Int) {
@@ -58,10 +108,23 @@ class Kaidan {
         sleepTimeFixed = value.coerceIn(MIN_SLEEP_MS, MAX_SLEEP_MS)
     }
 
+    /**
+     * Reading a keybind display name goes through `GLFW.glfwGetKeyName`, so it must not happen during
+     * mod init: before GLFW is up that call only records a "library not initialized" error, which
+     * then crashes the game when it initialises GLFW a moment later.
+     */
+    fun setKeybind(keybind: KeyMapping) {
+        keybindLabelProvider = { keybind.translatedKeyMessage }
+        cachedKeybindLabel = null
+    }
+
+    private var keybindLabelProvider: () -> Component = { Component.literal("K") }
+    private var cachedKeybindLabel: Component? = null
+
     private var widgets = HashMap<Screen, List<AbstractWidget>>()
     private var isReset = true
     private var oldHeadPos = 0
-    var doLeftClick: Boolean? = null  // pass to KaidanWidget
+    var doLeftClick: Boolean? = null  // pass to KaidanPanel
 
     fun reset() {
         oldHeadPos = 0
@@ -88,9 +151,13 @@ class Kaidan {
 
         if (state == STATE_STOP) return false
         if (client.gui.screen() == null) return false
-        if (!player.inventory.getItem(5).item.descriptionId.contains("lever")) return false  // center lever will be picked up, check other slots instead
+        // center lever will be picked up, check other slots instead
+        val hasLever = player.inventory.getItem(5).item.descriptionId.contains("lever")
         val leverMenuSlot = player.containerMenu.findSlot(player.inventory, 4)
-        if (leverMenuSlot.isEmpty) return false  // opened inventory, not container
+        if (!hasLever || leverMenuSlot.isEmpty) {  // leverMenuSlot.isEmpty also means an opened inventory, not a container
+            setup = Setup.NO_LEVER
+            return false
+        }
         var carpetPos = 0
         var headPos = 0
         var facingRight = false
@@ -104,8 +171,19 @@ class Kaidan {
                 facingRight = item.displayName.string.contains(">")
             }
         }
-        if (carpetPos == 0 || headPos == 0) return false
-        if (carpetPos != headPos - 1 && carpetPos != headPos + 1) return false
+        if (carpetPos == 0) {
+            setup = Setup.NO_CARPET
+            return false
+        }
+        if (headPos == 0) {
+            setup = Setup.NO_HEAD
+            return false
+        }
+        if (carpetPos != headPos - 1 && carpetPos != headPos + 1) {
+            setup = Setup.NOT_ADJACENT
+            return false
+        }
+        setup = Setup.READY
         if (headPos == oldHeadPos) return true  // already reported, don't reset
 
         // Game start
@@ -130,18 +208,23 @@ class Kaidan {
             // Actual clicking
             val buttonNum = if (doLeftClick!!) 0 else 1
             client.gameMode?.handleContainerInput(player.containerMenu.containerId, leverMenuSlot.asInt, buttonNum, ContainerInput.PICKUP, player)
+            clickCount++
         }
 
         oldHeadPos = headPos  // avoid spamming
         return true
     }
 
-    fun injectWidget(client: Minecraft, screen: AbstractContainerScreen<*>, scaledWidth: Int, scaledHeight: Int) {
-        widgets.remove(screen)?.forEach { Screens.getWidgets(screen).remove(it) }
-        val font = screen.font
-        val widget = KaidanWidget(this, font, (scaledWidth * 0.2).toInt(), (scaledHeight * 0.5).toInt(),  160, 40)
+    fun injectPanel(screen: AbstractContainerScreen<*>, scaledWidth: Int, scaledHeight: Int) {
+        cachedKeybindLabel = null  // the player may have rebound the key since we last looked
+        val x = if (panelX >= 0) panelX.coerceAtMost((scaledWidth - KaidanPanel.WIDTH).coerceAtLeast(0)) else KaidanPanel.defaultX(scaledWidth)
+        val y = if (panelY >= 0) panelY else KaidanPanel.defaultY(scaledHeight, showHint)
+        val panel = KaidanPanel(this, screen.font, x, y, scaledWidth, scaledHeight)
 
-        widgets[screen] = listOf(widget, widget.button)
-        widgets[screen]!!.forEach { Screens.getWidgets(screen).add(it) }
+        widgets.remove(screen)?.forEach { Screens.getWidgets(screen).remove(it) }
+        widgets[screen] = panel.children
+        Screens.getWidgets(screen).addAll(panel.children)
+        // drop our reference when the screen dies, so the map cannot retain closed screens
+        ScreenEvents.remove(screen).register { this.widgets.remove(it) }
     }
 }
