@@ -20,20 +20,43 @@ class Kaidan {
         val STATE_VALUES = listOf(STATE_STOP, STATE_AUTO, STATE_TEXT)
         val STATUS_KEYS = listOf("stop", "auto", "text")
 
+        const val DELAY_NONE = 0
+        const val DELAY_FIXED = 1
+        const val DELAY_RANDOM = 2
+
+        val DELAY_VALUES = listOf(DELAY_NONE, DELAY_FIXED, DELAY_RANDOM)
+        val DELAY_KEYS = listOf("none", "fixed", "random")
+
         const val MIN_SLEEP_MS = 0
         const val MAX_SLEEP_MS = 1000
     }
 
     // Settings
-    var doSleep = true
+    var delayMode = DELAY_RANDOM  // 0: no delay; 1: fixed delay; 2: random delay
+    var sleepTimeFixed = 60
     var sleepTimeMin = 10
     var sleepTimeMax = 120
     var state = STATE_STOP  // 0: Stop; 1: Work; 2: Text Only
     val status get() = STATUS_KEYS[state]
 
-    fun clampMin(value: Int): Int = value.coerceIn(MIN_SLEEP_MS, (sleepTimeMax - 1).coerceAtLeast(MIN_SLEEP_MS))
+    // Keep sleepTimeMin < sleepTimeMax so Random.nextInt never throws
+    fun setSleepMin(value: Int) {
+        sleepTimeMin = value.coerceIn(MIN_SLEEP_MS, MAX_SLEEP_MS - 1)
+        if (sleepTimeMax <= sleepTimeMin) {
+            sleepTimeMax = (sleepTimeMin + 1).coerceAtMost(MAX_SLEEP_MS)
+        }
+    }
 
-    fun clampMax(value: Int): Int = value.coerceIn((sleepTimeMin + 1).coerceAtMost(MAX_SLEEP_MS), MAX_SLEEP_MS)
+    fun setSleepMax(value: Int) {
+        sleepTimeMax = value.coerceIn(MIN_SLEEP_MS + 1, MAX_SLEEP_MS)
+        if (sleepTimeMin >= sleepTimeMax) {
+            sleepTimeMin = (sleepTimeMax - 1).coerceAtLeast(MIN_SLEEP_MS)
+        }
+    }
+
+    fun setSleepFixed(value: Int) {
+        sleepTimeFixed = value.coerceIn(MIN_SLEEP_MS, MAX_SLEEP_MS)
+    }
 
     private var widgets = HashMap<Screen, List<AbstractWidget>>()
     private var isReset = true
@@ -96,8 +119,12 @@ class Kaidan {
 
         if (state == STATE_AUTO) {
             // Waiting a bit
-            if (doSleep) {
-                val sleepTime = Random.nextInt(sleepTimeMin, sleepTimeMax).toLong()
+            val sleepTime = when (delayMode) {
+                DELAY_FIXED -> sleepTimeFixed.toLong()
+                DELAY_RANDOM -> Random.nextInt(sleepTimeMin, sleepTimeMax).toLong()
+                else -> 0L
+            }
+            if (sleepTime > 0L) {
                 sleep(sleepTime)
             }
             // Actual clicking
